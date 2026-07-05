@@ -1,0 +1,107 @@
+import streamlit as st
+
+# --- FUNCIONES DE CÁLCULO MATEMÁTICO ---
+def calcular_TR(distancia_total):
+    tapas_disponibles = [2700, 2400, 1200, 900, 720, 600, 300]
+    distancia_restante = distancia_total
+    conteo_tapas = {}
+    total_accesorios = 0
+    
+    for tapa in tapas_disponibles:
+        cantidad = distancia_restante // tapa
+        if cantidad > 0:
+            conteo_tapas[tapa] = cantidad
+            distancia_restante -= cantidad * tapa
+            if tapa in [2700, 2400]:
+                total_accesorios += cantidad * 6
+            else:
+                total_accesorios += cantidad * 4
+            
+    compensacion = distancia_restante
+    accesorios_compensacion = 0
+    if 1 <= compensacion <= 100:
+        accesorios_compensacion = 0
+    elif 101 <= compensacion <= 299:
+        accesorios_compensacion = 6
+        
+    total_accesorios += accesorios_compensacion
+    return conteo_tapas, compensacion, accesorios_compensacion, total_accesorios
+
+def calcular_DM(distancia_total):
+    tapas_disponibles = [1000, 500, 400, 250]
+    distancia_restante = distancia_total
+    conteo_tapas = {}
+    total_accesorios = 0
+    
+    for tapa in tapas_disponibles:
+        cantidad = distancia_restante // tapa
+        if cantidad > 0:
+            conteo_tapas[tapa] = cantidad
+            distancia_restante -= cantidad * tapa
+            total_accesorios += cantidad * 4
+            
+    compensacion = distancia_restante
+    accesorios_compensacion = 0
+    if 1 <= compensacion <= 100:
+        accesorios_compensacion = 0
+    elif 101 <= compensacion <= 249:
+        accesorios_compensacion = 6
+        
+    total_accesorios += accesorios_compensacion
+    return conteo_tapas, compensacion, accesorios_compensacion, total_accesorios
+
+def calcular_LW(distancia_total):
+    tapas_disponibles = [750, 600, 500, 400, 250]
+    distancia_restante = distancia_total
+    conteo_tapas = {}
+    total_accesorios = 0
+    
+    for tapa in tapas_disponibles:
+        cantidad = distancia_restante // tapa
+        if cantidad > 0:
+            conteo_tapas[tapa] = cantidad
+            distancia_restante -= cantidad * tapa
+            total_accesorios += cantidad * 4
+            
+    compensacion = distancia_restante
+    accesorios_compensacion = 0
+    if 1 <= compensacion <= 70:
+        accesorios_compensacion = 0
+    elif 71 <= compensacion <= 249:
+        accesorios_compensacion = 6
+        
+    total_accesorios += accesorios_compensacion
+    return conteo_tapas, compensacion, accesorios_compensacion, total_accesorios
+
+# --- INTERFAZ WEB (STREAMLIT) ---
+st.title("Calculador Matemático de Interiores")
+st.write("Optimización de costos para licitaciones.")
+
+# Selección de módulo (Menú desplegable cómodo para el dedo en el móvil)
+tipo_diseno = st.selectbox("Selecciona el tipo de diseño:", ["TR", "DM", "LW"])
+
+# Entrada numérica
+distancia_medida = st.number_input("Ingresa la distancia total en mm:", min_value=0, value=0, step=1)
+
+if distancia_medida > 0:
+    # Ejecutar cálculo según el tipo elegido
+    if tipo_diseno == "TR":
+        tapas, comp, acc_comp, total_acc = calcular_TR(distancia_medida)
+    elif tipo_diseno == "DM":
+        tapas, comp, acc_comp, total_acc = calcular_DM(distancia_medida)
+    elif tipo_diseno == "LW":
+        tapas, comp, acc_comp, total_acc = calcular_LW(distancia_medida)
+
+    # Mostrar resultados limpios en pantalla
+    st.markdown(f"### 📊 Resultados para {tipo_diseno}")
+    
+    st.write("**Tapas necesarias:**")
+    for tapa, cant in tapas.items():
+        acc_por_tapa = (6 if tapa in [2700, 2400] else 4) if tipo_diseno == "TR" else 4
+        st.write(f"👉 **Tapa de {tapa}mm:** {cant} unidad(es) _({cant * acc_por_tapa} acc)_")
+        
+    st.write(f"📏 **Compensación sobrante:** {comp} mm")
+    st.write(f"🔩 **Accesorios por compensación:** {acc_comp}")
+    
+    # Resaltamos el dato clave
+    st.success(f"**TOTAL DE ACCESORIOS REQUERIDOS: {total_acc}**")
